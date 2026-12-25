@@ -87,3 +87,7 @@ The repository also includes **OES Reference Analyser** at [reference-analyser/]
 Document text is processed in the browser. When Crossref verification is run, DOI identifiers or reference text queries are sent to Crossref; the manuscript itself is not uploaded. The tool reports diagnostic evidence and does not equate an unavailable metadata match with a fabricated reference.
 
 Open it from the OES Intelligence navigation or visit the reference-analyser/ directory on the deployed site.
+
+## Copyright
+
+© 2026 Tuhin G. M. Al Mamun. All rights reserved. OES is free to use on its website; the code may not be copied, redistributed or reused without written permission. See [LICENSE](LICENSE).
