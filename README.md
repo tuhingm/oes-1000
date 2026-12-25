@@ -88,6 +88,10 @@ Document text is processed in the browser. When Crossref verification is run, DO
 
 Open it from the OES Intelligence navigation or visit the reference-analyser/ directory on the deployed site.
 
-## Copyright
+## License
 
-© 2026 Tuhin G. M. Al Mamun. All rights reserved. OES is free to use on its website; the code may not be copied, redistributed or reused without written permission. See [LICENSE](LICENSE).
+Copyright (C) 2026 Tuhin G. M. Al Mamun.
+
+OES is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. It comes without any warranty. See [LICENSE](LICENSE). If you run a modified version for others over a network, you must offer them its source code.
+
+Third-party libraries and datasets keep their own licenses. The results you obtain with OES are yours. Please cite OES when you publish them.

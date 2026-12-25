@@ -6,6 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "oes-intelligence"
 version = "0.1.0"
 description = "Browser-native intelligent statistical and econometric research environment"
+license = { text = "AGPL-3.0-or-later" }
 requires-python = ">=3.10"
 dependencies = ["numpy>=1.24", "pandas>=2.0", "scipy>=1.10", "statsmodels>=0.14"]
 
