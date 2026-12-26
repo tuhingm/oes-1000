@@ -50,7 +50,10 @@ $('body').addEventListener('input',renderMatches);
 async function verifyOne(r){const url=r.doi?'https://api.crossref.org/works/'+encodeURIComponent(r.doi):'https://api.crossref.org/works?query.bibliographic='+encodeURIComponent(r.raw)+'&rows=1';try{const res=await fetch(url,{headers:{'Accept':'application/json'}});if(!res.ok)throw Error('HTTP '+res.status);const data=await res.json();const item=r.doi?data.message:data.message?.items?.[0];if(!item){r.doiStatus='No Crossref match';r.metadataStatus='No match';return}r.crossref={title:item.title?.[0]||'',author:(item.author||[]).map(a=>[a.family,a.given].filter(Boolean).join(', ')).join('; '),year:item.published?.['date-parts']?.[0]?.[0]||item.created?.['date-parts']?.[0]?.[0]||'',container:item['container-title']?.[0]||'',doi:item.DOI||''};const titleScore=similarity(r.title,r.crossref.title);const yearMatch=!r.year||!r.crossref.year||String(r.year).slice(0,4)===String(r.crossref.year);r.doiStatus=r.doi?(r.doi.toLowerCase()===r.crossref.doi.toLowerCase()?'DOI resolves':'DOI mismatch'):'Title search match';r.metadataStatus=titleScore>.72&&yearMatch?'Metadata broadly consistent':'Review metadata';r.titleMatch=titleScore;r.yearMatch=yearMatch}catch(e){r.doiStatus='Lookup unavailable';r.metadataStatus=e.message}}
 $('verify').addEventListener('click',async()=>{if(!records.length)return;$('verify').disabled=true;for(let i=0;i<records.length;i++){status('Crossref lookup '+(i+1)+' / '+records.length+'…');await verifyOne(records[i]);render()}$('verify').disabled=false;status('Crossref checks completed. Review every match and mismatch manually.')});
 $('csv').addEventListener('click',()=>{const cols=['id','author','year','title','doi','doiStatus','metadataStatus','duplicateOf'];const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';download(cols.join(',')+'\n'+records.map(r=>cols.map(k=>q(r[k])).join(',')).join('\n'),'oes-reference-analysis.csv','text/csv')});
-$('json').addEvenconst literatureQuery=$('literature-query'),providerSelect=$('literature-provider');
+$('json').addEventListener('click',()=>download(JSON.stringify({product:'OES Reference Analyser',generatedAt:new Date().toISOString(),sourceFile:sourceName,referenceCount:records.length,references:records,citationText:$('body').value},null,2),'oes-reference-analysis.json','application/json'));
+function download(data,name,type){const a=document.createElement('a'),u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
+
+const literatureQuery=$('literature-query'),providerSelect=$('literature-provider');
 function normaliseRecord(source,x){
  if(source==='crossref')return{source,title:x.title?.[0]||'Untitled record',authors:(x.author||[]).map(a=>[a.family,a.given].filter(Boolean).join(', ')).join('; '),year:x.published?.['date-parts']?.[0]?.[0]||x.created?.['date-parts']?.[0]?.[0]||'Year unavailable',venue:x['container-title']?.[0]||x.publisher||'',doi:x.DOI||'',url:x.URL||'',citations:x['is-referenced-by-count']};
  if(source==='openalex')return{source,title:x.title||'Untitled record',authors:(x.authorships||[]).map(a=>a.author?.display_name).filter(Boolean).join('; '),year:x.publication_year||'Year unavailable',venue:x.primary_location?.source?.display_name||'',doi:(x.doi||'').replace(/^https?:\/\/doi.org\//i,''),url:x.id||x.doi||'',citations:x.cited_by_count};
@@ -61,7 +64,7 @@ async function fetchProvider(source,q,doi){
  const headers={Accept:'application/json'};let url;
  if(source==='crossref'){
   const fields='DOI,title,author,published,created,container-title,volume,issue,page,publisher,type,URL,is-referenced-by-count';
-  url=doi?'https://api.crossref.org/works/'+encodeURIComponent(doi)+'?select='+fields:'https://api.crossref.org/works?query='+encodeURIComponent(q)+'&rows=8&select='+fields;
+  url=doi?'https://api.crossref.org/works/'+encodeURIComponent(doi):'https://api.crossref.org/works?query='+encodeURIComponent(q)+'&rows=8&select='+fields;
   const r=await fetch(url,{headers});if(!r.ok)throw Error('Crossref HTTP '+r.status);const p=await r.json();return(doi?(p.message?[p.message]:[]):p.message?.items||[]).map(x=>normaliseRecord(source,x));
  }
  if(source==='openalex'){
@@ -96,11 +99,6 @@ async function searchLiterature(){
 }
 $('literature-search').addEventListener('click',searchLiterature);
 literatureQuery.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();searchLiterature()}});
-nternet connection and try again.';status('Crossref search failed.')}
- finally{$('literature-search').disabled=false}
-}
-$('literature-search').addEventListener('click',searchLiterature);
-literatureQuery.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();searchLiterature()}});
-$('search-sort').addEventListener('change',()=>{if(literatureQuery.value.trim()&&$('literature-results').querySelector('.recommendation'))searchLiterature()});
+$('search-sort').addEventListener('change',()=>{if(literatureQuery.value.trim()&&$('literature-results').querySelector('article'))searchLiterature()});
 </script>
 </body></html>
